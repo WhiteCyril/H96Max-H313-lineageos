@@ -38,7 +38,7 @@ fi
 # Operate on copies only. Shrink all ext4 filesystems to leave metadata space.
 for part in product system vendor; do
   file -b "$tmp/$part.img" | grep -qi 'ext4 filesystem' || { echo "$part is not an ext4 image" >&2; exit 1; }
-  e2fsck -fy "$tmp/$part.img" >/dev/null
+  e2fsck -fy "$tmp/$part.img" >/dev/null || { rc=$?; [[ $rc == 1 ]] || exit "$rc"; }
   resize2fs -M "$tmp/$part.img" >/dev/null
   e2fsck -fn "$tmp/$part.img" >/dev/null
 done
