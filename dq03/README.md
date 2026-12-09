@@ -27,3 +27,12 @@ SELinux policy, display stack, Wi-Fi, audio, or IR receiver. Do not substitute
 the H96 Max bootloader or Phoenix image. Keep the stock boot, super, and vbmeta
 backups. Later stages will test compatibility, apply minimal TV Google
 services, and address remote keys and overscan.
+
+## Verified Android TV input (2026-12-10)
+
+Upstream [system.img](https://github.com/lucagoc/H96Max-H313-lineageos/releases/download/v0.0/system.img):
+935,559,484 bytes, Android sparse image, SHA-256
+`ce360d142cfb1fb8029a55a526add3a97e401a57fdd10159045b115bd3612ed5`.
+Expanded size: 1,003,020,288 bytes. 7-Zip archive test passed with one ext4
+trailing-data warning. It has not yet been rebuilt with the stock DQ03
+vendor/product partitions or boot tested.
