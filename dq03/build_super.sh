@@ -47,8 +47,11 @@ else
 fi
 # Operate on copies only. Keep filesystem sizes unchanged; Android images may
 # use ext4 shared blocks, which resize2fs cannot safely shrink.
-for part in product system vendor; do
-  e2fsck -fy "$tmp/$part.img" >/dev/null || { rc=$?; [[ $rc == 1 ]] || exit "$rc"; }
+# Repair only the product copy that debugfs modified. Preserve system and vendor
+# byte-for-byte so their hashes can be compared with the source images.
+e2fsck -fy "$tmp/product.img" >/dev/null || { rc=$?; [[ $rc == 1 ]] || exit "$rc"; }
+e2fsck -fn "$tmp/product.img" >/dev/null
+for part in system vendor; do
   e2fsck -fn "$tmp/$part.img" >/dev/null
 done
 
