@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build an experimental DQ03 super image without replacing the stock bootloader.
 set -euo pipefail
+export PATH="/usr/sbin:/sbin:$PATH"
 
 usage() {
   echo "Usage: $0 <DQ03-stock-super.img> <Android-TV-system.img> <output-super.img>" >&2
@@ -14,7 +15,7 @@ output=$(realpath -m "$3")
 [[ -f "$stock" && -f "$tv" ]] || usage
 [[ "$output" != "$stock" && "$output" != "$tv" ]] || { echo "Output must differ from inputs" >&2; exit 1; }
 [[ ! -e "$output" ]] || { echo "Output already exists: $output" >&2; exit 1; }
-for tool in lpmake simg2img file stat cp truncate e2fsck resize2fs sha256sum; do
+for tool in lpmake simg2img file stat cp truncate e2fsck resize2fs debugfs sha256sum; do
   command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
 done
 
@@ -35,6 +36,10 @@ expected=(product.img system.img vendor.img)
 for part in product vendor; do
   cp --sparse=always "$tmp/stock/$part.img" "$tmp/$part.img"
 done
+# DQ03 Android 10 product carries its own SystemUI APK, while the Android TV
+# system image has SystemUI in system_ext. Remove only the conflicting APK
+# from the copied product; the stock backup remains untouched.
+debugfs -w -R "rm /priv-app/SystemUI/SystemUI.apk" "$tmp/product.img" >/dev/null
 if file -b "$tv" | grep -qi 'Android sparse image'; then
   simg2img "$tv" "$tmp/system.img"
 else
