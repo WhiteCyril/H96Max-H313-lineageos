@@ -7,13 +7,14 @@ usage() {
   exit 2
 }
 [[ $# == 3 ]] || usage
+repo_root=$(cd "$(dirname "$0")/.." && pwd)
 stock=$(realpath "$1")
 tv=$(realpath "$2")
 output=$(realpath -m "$3")
 [[ -f "$stock" && -f "$tv" ]] || usage
 [[ "$output" != "$stock" && "$output" != "$tv" ]] || { echo "Output must differ from inputs" >&2; exit 1; }
 [[ ! -e "$output" ]] || { echo "Output already exists: $output" >&2; exit 1; }
-for tool in lpunpack lpmake simg2img file stat cp truncate e2fsck resize2fs sha256sum; do
+for tool in lpmake simg2img file stat cp truncate e2fsck resize2fs sha256sum; do
   command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
 done
 
@@ -22,7 +23,11 @@ super_size=$(stat -c %s "$stock")
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/stock"
-lpunpack "$stock" "$tmp/stock"
+if command -v lpunpack >/dev/null 2>&1; then
+  lpunpack "$stock" "$tmp/stock"
+else
+  python3 "$repo_root/lib/lpunpack/lpunpack.py" "$stock" "$tmp/stock"
+fi
 mapfile -t found < <(find "$tmp/stock" -maxdepth 1 -type f -name '*.img' -printf '%f\n' | sort)
 expected=(product.img system.img vendor.img)
 [[ "${found[*]}" == "${expected[*]}" ]] || { echo "Unexpected stock partitions: ${found[*]}" >&2; exit 1; }
@@ -44,16 +49,16 @@ for part in product system vendor; do
 done
 
 args=(--metadata-size 65536 --super-name super --metadata-slots 2
-      --device "super:$super_size" --group "main:$super_size" --output "$output")
+      --device "super:$super_size" --group "sb:2139095040" --output "$output")
 total=0
 for part in product system vendor; do
   size=$(stat -c %s "$tmp/$part.img")
   total=$((total + size))
-  args+=(--partition "$part:readonly:$size:main" --image "$part=$tmp/$part.img")
+  args+=(--partition "$part:readonly:$size:sb" --image "$part=$tmp/$part.img")
   printf '%s: %s bytes\n' "$part" "$size"
 done
 # lpmake needs room for metadata and alignment. It checks the exact fit.
-echo "Partition total: $total / $super_size bytes"
+echo "Partition total: $total / 2139095040 group bytes"
 lpmake "${args[@]}"
 [[ $(stat -c %s "$output") == "$super_size" ]] || { echo "Unexpected output size" >&2; exit 1; }
 sha256sum "$output"
