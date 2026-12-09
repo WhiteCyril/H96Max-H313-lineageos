@@ -15,7 +15,7 @@ output=$(realpath -m "$3")
 [[ -f "$stock" && -f "$tv" ]] || usage
 [[ "$output" != "$stock" && "$output" != "$tv" ]] || { echo "Output must differ from inputs" >&2; exit 1; }
 [[ ! -e "$output" ]] || { echo "Output already exists: $output" >&2; exit 1; }
-for tool in lpmake simg2img file stat cp truncate e2fsck resize2fs debugfs sha256sum; do
+for tool in lpmake simg2img file stat cp e2fsck debugfs sha256sum; do
   command -v "$tool" >/dev/null || { echo "Missing tool: $tool" >&2; exit 1; }
 done
 
@@ -45,7 +45,7 @@ if file -b "$tv" | grep -qi 'Android sparse image'; then
 else
   cp --sparse=always "$tv" "$tmp/system.img"
 fi
-# Operate on copies only. Shrink all ext4 filesystems to leave metadata space.
+# Operate on copies only. Keep filesystem sizes unchanged; Android images may\n# use ext4 shared blocks, which resize2fs cannot safely shrink.
 for part in product system vendor; do
   file -b "$tmp/$part.img" | grep -qi 'ext4 filesystem' || { echo "$part is not an ext4 image" >&2; exit 1; }
   e2fsck -fy "$tmp/$part.img" >/dev/null || { rc=$?; [[ $rc == 1 ]] || exit "$rc"; }
@@ -62,7 +62,7 @@ for part in product system vendor; do
   args+=(--partition "$part:readonly:$size:sb" --image "$part=$tmp/$part.img")
   printf '%s: %s bytes\n' "$part" "$size"
 done
-# lpmake needs room for metadata and alignment. It checks the exact fit.
+# lpmake checks the exact fit, including metadata and alignment.
 echo "Partition total: $total / 2139095040 group bytes"
 lpmake "${args[@]}"
 [[ $(stat -c %s "$output") == "$super_size" ]] || { echo "Unexpected output size" >&2; exit 1; }
