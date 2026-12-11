@@ -4,8 +4,9 @@ The LG 32LB530U-ZA sends repeated HDMI-CEC `Vendor Command` (opcode
 `0x89`) messages to the DQ03. Android 11 currently sends `Feature Abort`
 with reason `0x01` because no vendor listener is registered. This small
 diagnostic service registers a playback-device vendor listener and logs the
-unredacted payload to `logcat`. Version 0.2 responds only to LG TV address 0
-without a vendor ID: `01` gets `02 05`, and `04 00` gets `05 01`. These
+unredacted payload to `logcat`. Version 0.3 responds only to LG TV address 0
+without a vendor ID: `01` gets `02 05`, and any two-byte `04 xx` connection request (including `04 00` and
+`04 04`) gets `05 01`. These
 responses match the working libCEC exchange recorded in
 https://github.com/lineage-rpi/android_kernel_brcm_rpi/issues/36 . The app
 does not handle `Give Deck Status`; Android may still send `Feature Abort`.
