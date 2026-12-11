@@ -44,6 +44,29 @@ public final class CecProbeService extends Service {
                                         + " dst=" + args[1]
                                         + " withVendorId=" + args[3]
                                         + " data=" + hex(payload));
+                                if (((Integer) args[0]) == 0
+                                        && !((Boolean) args[3])) {
+                                    byte[] response = null;
+                                    if (payload != null && payload.length == 1
+                                            && payload[0] == 0x01) {
+                                        response = new byte[] {0x02, 0x05};
+                                    } else if (payload != null && payload.length == 2
+                                            && payload[0] == 0x04 && payload[1] == 0x00) {
+                                        response = new byte[] {0x05, 0x01};
+                                    }
+                                    if (response != null) {
+                                        try {
+                                            Method sendVendorCommand = playbackClient.getClass()
+                                                    .getMethod("sendVendorCommand", int.class,
+                                                            byte[].class, boolean.class);
+                                            sendVendorCommand.invoke(playbackClient, 0, response, false);
+                                            Log.i(TAG, "Sent LG vendor response dst=0 data="
+                                                    + hex(response));
+                                        } catch (Throwable e) {
+                                            Log.e(TAG, "Could not send LG vendor response", e);
+                                        }
+                                    }
+                                }
                             } else if ("onControlStateChanged".equals(name)) {
                                 Log.i(TAG, "CEC enabled=" + args[0] + " reason=" + args[1]);
                             } else if ("toString".equals(name)) {
