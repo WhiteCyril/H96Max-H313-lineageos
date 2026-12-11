@@ -7,23 +7,26 @@ out_dir="${DQ03_CEC_OUT_DIR:-$HOME/DQ03/cec-probe-build}"
 mkdir -p "$sdk_dir" "$out_dir/classes" "$out_dir/dex"
 
 platform_zip="$sdk_dir/platform-30_r03.zip"
-tools_zip="$sdk_dir/build-tools_r30.0.3-linux.zip"
+tools_zip="$sdk_dir/build-tools_r35_linux.zip"
 if [[ ! -f "$platform_zip" ]]; then
   curl -fL --retry 3 -o "$platform_zip" \
     https://dl.google.com/android/repository/platform-30_r03.zip
 fi
 if [[ ! -f "$tools_zip" ]]; then
   curl -fL --retry 3 -o "$tools_zip" \
-    https://dl.google.com/android/repository/build-tools_r30.0.3-linux.zip
+    https://dl.google.com/android/repository/build-tools_r35_linux.zip
 fi
-if [[ ! -f "$sdk_dir/.extracted" ]]; then
+if [[ ! -f "$sdk_dir/.platform30-extracted" ]]; then
   unzip -q -o "$platform_zip" -d "$sdk_dir/platform"
-  unzip -q -o "$tools_zip" -d "$sdk_dir/build-tools"
-  touch "$sdk_dir/.extracted"
+  touch "$sdk_dir/.platform30-extracted"
+fi
+if [[ ! -f "$sdk_dir/.tools35-extracted" ]]; then
+  unzip -q -o "$tools_zip" -d "$sdk_dir/build-tools35"
+  touch "$sdk_dir/.tools35-extracted"
 fi
 
 platform_jar="$(find "$sdk_dir/platform" -type f -name android.jar -print -quit)"
-d8_bin="$(find "$sdk_dir/build-tools" -type f -name d8 -print -quit)"
+d8_bin="$(find "$sdk_dir/build-tools35" -type f -name d8 -print -quit)"
 if [[ -z "$platform_jar" || -z "$d8_bin" ]]; then
   echo "Android SDK platform or d8 missing from $sdk_dir" >&2
   exit 1
