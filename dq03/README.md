@@ -36,3 +36,23 @@ Upstream [system.img](https://github.com/lucagoc/H96Max-H313-lineageos/releases/
 Expanded size: 1,003,020,288 bytes. 7-Zip archive test passed with one ext4
 trailing-data warning. It has not yet been rebuilt with the stock DQ03
 vendor/product partitions or boot tested.
+
+## Recovery result
+
+The first test image was written to the **live** `super` block device over ADB.
+That disrupted the running Android userspace and left an incomplete image. Do
+not write `super` while Android is mounted, over Wi-Fi or USB. A subsequent
+`adb push` to `/dev/block/by-name/super` did not restore the block device.
+
+The owner's original `super.img` had SHA-256
+`450d4130681a4b86149ec8036841acb0fd788b45f4f4170ff1d23c4a6e65c788`.
+The board entered FEL through its internal REC switch and identified as
+`soc=00001823(H616)`. MultiX0's H313 FEL eMMC helper read the DQ03 GPT and
+partition 4 (`super`, LBA 237568 through 4431871). The
+`restore_super_fel.py` script compared all 1024 two-MiB chunks against the
+stock image, rewrote differences and verified every written chunk by readback.
+It ended with `RESTORE COMPLETE`, exit 0, and stock Android booted again.
+
+This confirms the recovery path for this individual DQ03 board. The next test
+image must be written while Android is offline, with a whole-image readback
+before normal boot.
