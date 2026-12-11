@@ -4,9 +4,12 @@ The LG 32LB530U-ZA sends repeated HDMI-CEC `Vendor Command` (opcode
 `0x89`) messages to the DQ03. Android 11 currently sends `Feature Abort`
 with reason `0x01` because no vendor listener is registered. This small
 diagnostic service registers a playback-device vendor listener and logs the
-unredacted payload to `logcat`. It does not guess or send an LG response.
-Registration may stop the automatic feature-abort reply; that is the first
-compatibility experiment.
+unredacted payload to `logcat`. Version 0.2 responds only to LG TV address 0
+without a vendor ID: `01` gets `02 05`, and `04 00` gets `05 01`. These
+responses match the working libCEC exchange recorded in
+https://github.com/lineage-rpi/android_kernel_brcm_rpi/issues/36 . The app
+does not handle `Give Deck Status`; Android may still send `Feature Abort`.
+This is a compatibility experiment, not confirmed SIMPLINK support.
 
 ## Build on Debian 13
 
@@ -46,7 +49,10 @@ adb shell logcat -d -s DQ03CecProbe:I '*:S'
 ```
 
 Toggle SIMPLINK on the LG, select HDMI 2, then inspect the latest probe
-and HDMI service logs. If the service reports a hidden-API access error,
+and HDMI service logs. Confirm that `Sent LG vendor response` appears and
+that `dumpsys hdmi_control` records outgoing `Vendor Command` messages.
+If Android is not the active source, toggle `hdmi_control_enabled` off and
+on before another LG discovery scan. If the service reports a hidden-API access error,
 diagnose that before changing the device's hidden-API policy.
 
 The service has no boot receiver. To stop it, run
