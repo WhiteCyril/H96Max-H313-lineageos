@@ -11,7 +11,7 @@
 #include <unistd.h>
 
 int main(void) {
-    int fd = open("/dev/cec", O_RDWR | O_CLOEXEC);
+    int fd = open("/dev/cec", O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
         fprintf(stderr, "open /dev/cec: %s\n", strerror(errno));
         return 1;
