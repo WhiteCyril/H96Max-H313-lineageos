@@ -51,7 +51,7 @@ public final class CecProbeService extends Service {
                                             && payload[0] == 0x01) {
                                         response = new byte[] {0x02, 0x05};
                                     } else if (payload != null && payload.length == 2
-                                            && payload[0] == 0x04 && payload[1] == 0x00) {
+                                            && payload[0] == 0x04) {
                                         response = new byte[] {0x05, 0x01};
                                     }
                                     if (response != null) {
