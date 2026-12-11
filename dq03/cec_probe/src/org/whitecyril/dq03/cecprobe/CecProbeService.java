@@ -102,6 +102,35 @@ public final class CecProbeService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && "org.whitecyril.dq03.cecprobe.ACTIVATE".equals(intent.getAction())) {
+            try {
+                Class<?> callbackClass = Class.forName(
+                        "android.hardware.hdmi.HdmiPlaybackClient$OneTouchPlayCallback");
+                Object callback = Proxy.newProxyInstance(
+                        callbackClass.getClassLoader(),
+                        new Class<?>[] {callbackClass},
+                        new InvocationHandler() {
+                            @Override
+                            public Object invoke(Object proxy, Method method, Object[] args) {
+                                if ("onComplete".equals(method.getName())) {
+                                    Log.i(TAG, "One Touch Play result=" + args[0]);
+                                } else if ("toString".equals(method.getName())) {
+                                    return "DQ03 CEC One Touch Play callback";
+                                } else if ("hashCode".equals(method.getName())) {
+                                    return System.identityHashCode(proxy);
+                                } else if ("equals".equals(method.getName())) {
+                                    return proxy == args[0];
+                                }
+                                return null;
+                            }
+                        });
+                playbackClient.getClass().getMethod("oneTouchPlay", callbackClass)
+                        .invoke(playbackClient, callback);
+                Log.i(TAG, "One Touch Play requested");
+            } catch (Throwable e) {
+                Log.e(TAG, "Could not request One Touch Play", e);
+            }
+        }
         return START_STICKY;
     }
 
