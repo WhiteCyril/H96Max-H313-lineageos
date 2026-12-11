@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.whitecyril.dq03.cecprobe"
+    android:versionCode="1"
+    android:versionName="0.1">
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="25" />
+    <uses-permission android:name="android.permission.HDMI_CEC" />
+    <application android:label="DQ03 CEC Probe" android:allowBackup="false">
+        <service android:name=".CecProbeService" android:exported="true" />
+    </application>
+</manifest>
