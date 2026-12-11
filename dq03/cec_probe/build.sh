@@ -29,8 +29,8 @@ if [[ -z "$platform_jar" || -z "$d8_bin" ]]; then
   exit 1
 fi
 chmod +x "$d8_bin"
-rm -rf "$out_dir/classes" "$out_dir/dex"
-mkdir -p "$out_dir/classes" "$out_dir/dex"
+find "$out_dir/classes" -type f -name '*.class' -delete
+find "$out_dir/dex" -type f -name '*.dex' -delete
 
 javac --release 8 -cp "$platform_jar" -d "$out_dir/classes" \
   "$here/src/org/whitecyril/dq03/cecprobe/CecProbeService.java"
