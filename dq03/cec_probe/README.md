@@ -12,7 +12,7 @@ compatibility experiment.
 
 Install `default-jdk-headless aapt apksigner zip zipalign unzip curl`.
 Run `bash dq03/cec_probe/build.sh` from the repository. The script obtains
-Android SDK Platform 30 and Build Tools 30.0.3 from `dl.google.com`, then
+Android SDK Platform 30 and Build Tools 35 from `dl.google.com`, then
 builds and verifies `~/DQ03/cec-probe-build/cec-probe.apk`. It creates a
 local debug signing key under the same build directory.
 
