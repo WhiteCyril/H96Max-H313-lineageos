@@ -17,13 +17,13 @@ if [[ ! -f "$tools_zip" ]]; then
     https://dl.google.com/android/repository/build-tools_r30.0.3-linux.zip
 fi
 if [[ ! -f "$sdk_dir/.extracted" ]]; then
-  unzip -q -o "$platform_zip" -d "$sdk_dir"
-  unzip -q -o "$tools_zip" -d "$sdk_dir"
+  unzip -q -o "$platform_zip" -d "$sdk_dir/platform"
+  unzip -q -o "$tools_zip" -d "$sdk_dir/build-tools"
   touch "$sdk_dir/.extracted"
 fi
 
-platform_jar="$(find "$sdk_dir" -type f -name android.jar -print -quit)"
-d8_bin="$(find "$sdk_dir" -type f -name d8 -print -quit)"
+platform_jar="$(find "$sdk_dir/platform" -type f -name android.jar -print -quit)"
+d8_bin="$(find "$sdk_dir/build-tools" -type f -name d8 -print -quit)"
 if [[ -z "$platform_jar" || -z "$d8_bin" ]]; then
   echo "Android SDK platform or d8 missing from $sdk_dir" >&2
   exit 1
