@@ -4,7 +4,7 @@ The LG 32LB530U-ZA sends repeated HDMI-CEC `Vendor Command` (opcode
 `0x89`) messages to the DQ03. Android 11 currently sends `Feature Abort`
 with reason `0x01` because no vendor listener is registered. This small
 diagnostic service registers a playback-device vendor listener and logs the
-unredacted payload to `logcat`. Version 0.3 responds only to LG TV address 0
+unredacted payload to `logcat`. Version 0.4 responds only to LG TV address 0
 without a vendor ID: `01` gets `02 05`, and any two-byte `04 xx` connection request (including `04 00` and
 `04 04`) gets `05 01`. These
 responses match the working libCEC exchange recorded in
@@ -50,7 +50,16 @@ adb shell logcat -d -s DQ03CecProbe:I '*:S'
 ```
 
 Toggle SIMPLINK on the LG, select HDMI 2, then inspect the latest probe
-and HDMI service logs. Confirm that `Sent LG vendor response` appears and
+and HDMI service logs. Version 0.4 also accepts an explicit One Touch Play
+request to advertise DQ03 as the active HDMI source (it may wake the TV or
+switch its input):
+
+```bash
+adb shell am startservice -a org.whitecyril.dq03.cecprobe.ACTIVATE -n org.whitecyril.dq03.cecprobe/.CecProbeService
+adb shell logcat -d -s DQ03CecProbe:I '*:S' | tail -n 15
+adb shell dumpsys hdmi_control | grep -E 'mActiveSource|mIsActiveSource' | head
+```
+ Confirm that `Sent LG vendor response` appears and
 that `dumpsys hdmi_control` records outgoing `Vendor Command` messages.
 If Android is not the active source, toggle `hdmi_control_enabled` off and
 on before another LG discovery scan. If the service reports a hidden-API access error,
