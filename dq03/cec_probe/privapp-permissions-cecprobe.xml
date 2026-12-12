@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="org.whitecyril.dq03.cecprobe">
+        <permission name="android.permission.HDMI_CEC" />
+    </privapp-permissions>
+</permissions>
